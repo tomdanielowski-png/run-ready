@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<title>Run Ready – Tagesroutine</title>
+<style>
+:root{color-scheme:dark;--bg:#121214;--pink:#FF3B8E;--muted:#85818a;--dim:#3a202d;--white:#f7f4f6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#121214;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 22px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:520px;margin:0 auto;padding-top:24px}
+.label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);font-weight:800}
+.week{display:flex;align-items:center;gap:12px;margin:10px 0 28px}
+.big{font-size:58px;line-height:.95;font-weight:900;letter-spacing:-.06em;color:var(--pink);text-shadow:0 0 18px #ff3b8e55}
+.unit{font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--pink);align-self:flex-end;padding-bottom:7px}
+.dots{display:flex;gap:9px;margin:0 0 34px}
+.dot{width:13px;height:13px;border-radius:50%;background:#3a202d}
+.dot.done{background:var(--pink);box-shadow:0 0 9px #ff3b8eaa,0 0 18px #ff3b8e55}
+.dayrow{display:flex;justify-content:space-between;color:#77717a;font-size:10px;letter-spacing:.1em;margin-top:-25px;margin-bottom:32px}
+h1{font-size:29px;letter-spacing:-.04em;margin:0 0 7px;font-weight:850}
+.sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+.exercise{display:flex;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid #29272b}
+.check{appearance:none;width:27px;height:27px;flex:none;border:2px solid var(--pink);border-radius:50%;background:transparent;margin:0;cursor:pointer;box-shadow:0 0 8px #ff3b8e22}
+.check:checked{background:var(--pink);box-shadow:0 0 12px #ff3b8e99}
+.check:checked:after{content:"";display:block;width:6px;height:11px;border:solid #121214;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:4px 0 0 8px}
+.exname{font-size:16px;font-weight:750;line-height:1.2}
+.exmeta{font-size:12px;color:var(--muted);margin-top:5px}
+.exercise.done .exname{text-decoration:line-through;color:#77717a}
+button{border:0;background:transparent;color:var(--pink);font:800 12px inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:18px 0}
+button:active{opacity:.65}
+.actions{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:16px}
+.note{font-size:11px;color:#77717a;line-height:1.5}
+.footer{margin-top:35px;font-size:10px;letter-spacing:.12em;color:#625d65;text-transform:uppercase}
+@media(min-width:600px){main{padding-top:38px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Diese Woche erledigt</div>
+  <div class="week"><div class="big" id="count">0</div><div class="unit">TAGE</div></div>
+  <div class="dots" id="dots" aria-label="Wochentage"></div>
+  <div class="dayrow"><span>MO</span><span>DI</span><span>MI</span><span>DO</span><span>FR</span><span>SA</span><span>SO</span></div>
+
+  <div class="label" id="type">HEUTE · KRAFT</div>
+  <h1 id="heading">Deine Routine</h1>
+  <div class="sub" id="subtitle">Drei Übungen · mit Widerstandsbändern</div>
+  <section id="list"></section>
+  <div class="actions">
+    <button id="refresh" type="button">↻ Andere Übungen</button>
+    <div class="note">Jede erledigte Übung<br>zählt für deinen Tag.</div>
+  </div>
+  <div class="footer">RUN READY · KLEIN ANFANGEN. DRANBLEIBEN.</div>
+</main>
+<script>
+const strength = [
+ [{n:"Band Squat",r:"3 × 12 Wiederholungen"},{n:"Band Romanian Deadlift",r:"3 × 12 Wiederholungen"},{n:"Lateral Band Walks",r:"3 × 12 Schritte je Seite"}],
+ [{n:"Band Reverse Lunge",r:"3 × 8 je Bein"},{n:"Banded Glute Bridge",r:"3 × 12 Wiederholungen"},{n:"Pallof Press",r:"3 × 10 je Seite"}],
+ [{n:"Banded Good Morning",r:"3 × 12 Wiederholungen"},{n:"Band Monster Walks",r:"3 × 10 Schritte vor/zurück"},{n:"Standing Band Row",r:"3 × 12 Wiederholungen"}],
+ [{n:"Band Split Squat",r:"3 × 8 je Bein"},{n:"Banded Glute Kickback",r:"3 × 12 je Bein"},{n:"Pallof Press",r:"3 × 10 je Seite"}],
+ [{n:"Band Squat",r:"3 × 12 Wiederholungen"},{n:"Lateral Band Walks",r:"3 × 12 Schritte je Seite"},{n:"Band Romanian Deadlift",r:"3 × 10 Wiederholungen"}]
+];
+const mobility = [
+ [{n:"World’s Greatest Stretch",r:"45 Sekunden je Seite"},{n:"Sprunggelenk-Mobilisation an der Wand",r:"12 Wiederholungen je Seite"},{n:"90/90 Hüftwechsel",r:"10 Wiederholungen"}],
+ [{n:"Cat-Cow",r:"10 langsame Wiederholungen"},{n:"Knie-zur-Wand",r:"12 Wiederholungen je Seite"},{n:"Tiefe Hocke halten",r:"45 Sekunden"}],
+ [{n:"Hüftbeuger-Stretch",r:"45 Sekunden je Seite"},{n:"Beinpendel vor/zurück",r:"12 je Bein"},{n:"Open Book Rotation",r:"8 je Seite"}],
+ [{n:"Adductor Rock Back",r:"10 je Seite"},{n:"Waden-Dehnung",r:"45 Sekunden je Seite"},{n:"Glute Figure-4 Stretch",r:"40 Sekunden je Seite"}],
+ [{n:"90/90 Hüftwechsel",r:"10 Wiederholungen"},{n:"World’s Greatest Stretch",r:"40 Sekunden je Seite"},{n:"Sprunggelenk-Kreise",r:"12 je Richtung"}],
+ [{n:"Cat-Cow",r:"10 langsame Wiederholungen"},{n:"Hüftbeuger-Stretch",r:"45 Sekunden je Seite"},{n:"Tiefe Hocke halten",r:"45 Sekunden"}],
+ [{n:"Open Book Rotation",r:"8 je Seite"},{n:"Beinpendel seitlich",r:"12 je Bein"},{n:"Waden-Mobilisation",r:"12 je Seite"}]
+];
+const weekdays=["MO","DI","MI","DO","FR","SA","SO"];
+const now=new Date(), mondayOffset=(now.getDay()+6)%7;
+const monday=new Date(now); monday.setDate(now.getDate()-mondayOffset); monday.setHours(0,0,0,0);
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayKey=dateKey(now), weekKey=dateKey(monday);
+const storeKey="runready-v1";
+let store={}; try{store=JSON.parse(localStorage.getItem(storeKey)||"{}")}catch(e){}
+store.days ||= {};
+function isStrength(){return [1,3,5].includes(now.getDay())}
+function seed(){let x=0;for(const c of todayKey)x=(x*31+c.charCodeAt(0))>>>0;return x}
+function pick(list,offset=0){let s=(seed()+offset*7919)>>>0;let pool=[...list],out=[];for(let i=0;i<3;i++){s=(s*1664525+1013904223)>>>0;out.push(pool.splice(s%pool.length,1)[0])}return out}
+let variation=Number(store.variation?.[todayKey]||0);
+function chosen(){
+ if(isStrength()){
+   const index=(seed()+variation*7919)%strength.length;
+   return strength[index];
+ }
+ return pick(mobility[mondayOffset],variation);
+}
+function completed(){return !!store.days[todayKey]?.every(Boolean)}
+function render(){
+ const done=weekdays.map((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return !!store.days[dateKey(d)]?.every(Boolean)});
+ document.getElementById("count").textContent=done.filter(Boolean).length;
+ document.getElementById("dots").innerHTML=done.map(v=>`<span class="dot ${v?"done":""}"></span>`).join("");
+ document.getElementById("type").textContent=`HEUTE · ${isStrength()?"KRAFT":"MOBILITY"}`;
+ document.getElementById("heading").textContent=isStrength()?"Stark & stabil":"Locker bewegen";
+ document.getElementById("subtitle").textContent=isStrength()?"Drei Übungen · Widerstandsbänder":"Drei Übungen · ohne Zusatzgeräte";
+ const items=chosen(),checks=store.days[todayKey]||[false,false,false];
+ document.getElementById("list").innerHTML=items.map((e,i)=>`<div class="exercise ${checks[i]?"done":""}"><input class="check" type="checkbox" aria-label="${e.n} erledigt" data-i="${i}" ${checks[i]?"checked":""}><div><div class="exname">${e.n}</div><div class="exmeta">${e.r}</div></div></div>`).join("");
+ document.querySelectorAll(".check").forEach(c=>c.addEventListener("change",()=>{const a=store.days[todayKey]||[false,false,false];a[Number(c.dataset.i)]=c.checked;store.days[todayKey]=a;localStorage.setItem(storeKey,JSON.stringify(store));render()}));
+}
+document.getElementById("refresh").addEventListener("click",()=>{variation++;store.variation||={};store.variation[todayKey]=variation;localStorage.setItem(storeKey,JSON.stringify(store));render()});
+render();
+</script>
+</body></html>
